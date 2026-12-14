@@ -1,4 +1,23 @@
 import pyodbc
+import os
+from dotenv import load_dotenv
+from decimal import Decimal, InvalidOperation
+
+load_dotenv()
+
+driver = os.getenv("DB_DRIVER")
+servidor = os.getenv("DB_SERVER")
+banco = os.getenv("DB_DATABASE")
+
+dados_conexao = (
+    f"DRIVER={{{driver}}};"
+    f"SERVER={servidor};"
+    f"DATABASE={banco};"
+    "Trusted_Connection=yes;"
+    "TrustServerCertificate=yes;"
+)
+
+conexao = pyodbc.connect(dados_conexao)
 
 def menu():
     print("\n======SISTEMA DE ESTOQUE======")
@@ -8,12 +27,26 @@ def menu():
     print("4 - Excluir produto")
     print("5 - Sair")
 
+def cadastrar_produto():
+    print("==Cadastro de produto==")
+    produto =  input("Escreva o nome do produto: ")
+    try:
+        preço = Decimal(input("Digite o preço do produto: "))
+    except InvalidOperation:
+        print("Preço inválido! Digite um número válido.")
+        return
+    if preço < 0:
+        print("Preço inválido! Digite um número positivo.")
+        return
+    quantidade = int(input("Digite a quantidade do produto: "))
+
+
 while True:
     menu()
     opcao = input("Escolha uma opção do sistema: ")
 
     if opcao == "1":
-        print("Cadastrar produto")
+        cadastrar_produto()
     elif opcao == "2":
         print("Listagem dos produtos")
     elif opcao == "3":
