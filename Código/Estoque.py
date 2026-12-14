@@ -14,7 +14,7 @@ dados_conexao = (
     f"SERVER={servidor};"
     f"DATABASE={banco};"
     "Trusted_Connection=yes;"
-    "TrustServerCertificate=yes;"
+    "TrustServerCer tificate=yes;"
 )
 
 conexao = pyodbc.connect(dados_conexao)
@@ -28,7 +28,7 @@ def menu():
     print("5 - Sair")
 
 def cadastrar_produto():
-    print("==Cadastro de produto==")
+    print("======Cadastro de produto======")
     produto =  input("Escreva o nome do produto: ")
     try:
         preço = Decimal(input("Digite o preço do produto: "))
@@ -39,7 +39,15 @@ def cadastrar_produto():
         print("Preço inválido! Digite um número positivo.")
         return
     quantidade = int(input("Digite a quantidade do produto: "))
+    if quantidade < 0:
+        print("Quantidade inválida! Digite um número positivo.")
+        return
 
+    cursor = conexao.cursor()
+    cursor.execute("""insert into Produtos (Produto, Preço, Quantidade) values (?, ?, ?)""", (produto, preço, quantidade))
+    conexao.commit()
+
+    print("======Produto cadastrado com sucesso!======")
 
 while True:
     menu()
@@ -48,11 +56,11 @@ while True:
     if opcao == "1":
         cadastrar_produto()
     elif opcao == "2":
-        print("Listagem dos produtos")
+        print("======Listagem dos produtos======")
     elif opcao == "3":
-        print("Editar produto")
+        print("======Editar produto======")
     elif opcao == "4":
-        print("Excluir produto")
+        print("======Excluir produto======")
     elif opcao == "5":
         print("Saindo do Sistema...")
         break
