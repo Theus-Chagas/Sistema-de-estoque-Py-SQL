@@ -15,9 +15,9 @@ O projeto está sendo desenvolvido como parte do meu processo de aprendizado em 
 - [x] Conexão entre o Python e SQL Server
 - [x] Cadastrar produtos
 - [x] Listagem de rodutos
--[] Edição de produtos
--[] Excluir produtos
--[] Consultar produto
+- [] Edição de produtos
+- [] Excluir produtos
+- [] Consultar produto
 
 **Desenvolvimento**
 
