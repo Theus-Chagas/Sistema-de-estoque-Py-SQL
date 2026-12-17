@@ -105,6 +105,28 @@ def editar_produto():
     finally:  #Uso do finally para garantir que o cursor seja fechado mesmo que ocorra algo
         cursor.close()
 
+#função para excluir um produto do banco de dados
+def excluir_produto():
+    cursor = conexao.cursor()
+    print("======Excluir produto======")
+    input_id = input("Digite o ID do produto que deseja excluir: ")
+    cursor.execute("select * from Produtos where idProduto = ?", (input_id,))
+    produto = cursor.fetchone()
+    try:
+        if produto:
+            print(f"ID: {produto.idProduto}, Produto: {produto.Produto}, Preço R${produto.Preço}, Quantidade: {produto.Quantidade}")
+            conf = input("Tem certeza que deseja excluir este produto? (s/n): ")
+            if conf.lower() == "s":
+                cursor.execute("delete from Produtos where idProduto = ?", (input_id,))
+                conexao.commit()
+                print("Produto excluído com sucesso!")
+            else:
+                print("Exclusão não concluída.")
+        else:
+            print("Produto não encontrado.")
+    finally:  #Uso do finally para garantir que o cursor seja fechado mesmo que ocorra algo
+        cursor.close()
+
 #loop principal do sistema de estoque
 while True:
     menu()
@@ -117,7 +139,7 @@ while True:
     elif opcao == "3":
         editar_produto()
     elif opcao == "4":
-        print("======Excluir produto======")
+        excluir_produto()
     elif opcao == "5":
         print("Saindo do Sistema...")
         conexao.close()
