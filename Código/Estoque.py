@@ -19,6 +19,7 @@ dados_conexao = (
 
 conexao = pyodbc.connect(dados_conexao)
 
+#função para exibir o menu inicial do sistema de estoque
 def menu():
     print("\n======SISTEMA DE ESTOQUE======")
     print("1 - Cadastrar produto")
@@ -27,6 +28,7 @@ def menu():
     print("4 - Excluir produto")
     print("5 - Sair")
 
+#função para cadastrar um produto no banco de dados
 def cadastrar_produto():
     print("======Cadastro de produto======")
     produto =  input("Escreva o nome do produto: ")
@@ -43,22 +45,67 @@ def cadastrar_produto():
     except ValueError:
         print("Quantidade inválida! Digite um número válido.")
         return
-
+    if quantidade < 0:
+        print("Quantidade inválida! Digite um número positivo.")
+        return
+#função para inserir os dados do produto no banco de dados
     cursor = conexao.cursor()
     cursor.execute("""insert into Produtos (Produto, Preço, Quantidade) values (?, ?, ?)""", (produto, preço, quantidade))
     conexao.commit()
     cursor.close()
-
     print("======Produto cadastrado com sucesso!======")
 
+#função para listar os produtos cadastrados no banco de dados
 def listar_produto():
-    cursor = conexao.cursor()
-    cursor.execute("select * from Produtos")
-    produtos = cursor.fetchall()
-    for produto in produtos:
-        print(f"ID: {produto.idProduto}, Produto: {produto.Produto}, Preço: R${produto.Preço}, Quantidade: {produto.Quantidade}")
-    cursor.close()
+    try:
+        cursor = conexao.cursor()
+        cursor.execute("select * from Produtos")
+        produtos = cursor.fetchall()
+        print("======Lista de produtos======")
+        for produto in produtos:
+            print(f"ID: {produto.idProduto}, Produto: {produto.Produto}, Preço: R${produto.Preço}, Quantidade: {produto.Quantidade}")
+    except Exception as e:
+        print(f"Erro ao listar produtos: {e}")
+    finally:
+        cursor.close()
 
+#função para editar os dados de um produto no banco de dados
+def editar_produto():
+    cursor = conexao.cursor()
+    print("======Editar produto======")
+    input_id = input("Digite o ID do produto que deseja editar: ")
+    cursor.execute("select * from Produtos where idProduto = ?", (input_id,))
+    produto = cursor.fetchone()
+    try:
+        if produto:
+            print(f"ID: {produto.idProduto}, Produto: {produto.Produto}, Preço: R${produto.Preço}, Quantidade: {produto.Quantidade}")
+            novo_produto = input("Digite o novo nome do produto: ")
+            try:
+                novo_preço = Decimal(input("Digite o novo preço do produto: "))
+            except InvalidOperation:
+                print("Preço inválido! Digite um número válido.")
+                return
+            if novo_preço < 0:
+                    print("Preço inválido! Digite um número positivo.")
+                    return
+            try:
+                nova_quantidade = int(input("Digite a nova quantidade do produto: "))
+            except ValueError:
+                print("Quantidade inválida! Digite um número válido.")
+                return
+            if nova_quantidade < 0:
+                print("Quantidade inválida! Digite um número positivo.")
+                return
+            cursor.execute("update Produtos set Produto = ?, Preço = ?, Quantidade = ? where idProduto = ?", (novo_produto, novo_preço, nova_quantidade, input_id))
+            conexao.commit()
+            print("Produto atualizado com sucesso!")
+            return
+        else:
+            print("Produto não encontrado.")
+    finally:  #Uso do finally para garantir que o cursor seja fechado mesmo que ocorra algo
+        cursor.close()
+
+#loop principal do sistema de estoque
 while True:
     menu()
     opcao = input("Escolha uma opção do sistema: ")
@@ -68,7 +115,7 @@ while True:
     elif opcao == "2":
         listar_produto()
     elif opcao == "3":
-        print("======Editar produto======")
+        editar_produto()
     elif opcao == "4":
         print("======Excluir produto======")
     elif opcao == "5":
